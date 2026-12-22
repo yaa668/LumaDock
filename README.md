@@ -1,5 +1,9 @@
 # 流光 Dock
 
+## [下载流光 Dock 安装包（GitHub Releases）](https://github.com/yaa668/LumaDock/releases)
+
+请选择带有 DMG 附件的测试版本。安装包内的应用名为「流光 Dock」。若暂无附件，请查看[打包进度](https://github.com/yaa668/LumaDock/actions/workflows/macos.yml)。
+
 ![流光 Dock](Resources/Assets.xcassets/AppIcon.appiconset/icon-128.png)
 
 macOS 原生多窗口任务栏，目标版本 1.0.0，开发测试中。以窗口显示标题，支持拖拽排序、多屏、最小化、抽屉及自动隐藏。源自 [Tungsten Edge 0.19.1](https://github.com/moonbai-studio/tungsten-edge/tree/6528217f49307828e6d5e09ce7e3ef3a223839c9)，由本项目独立修改。原作版权归 Moonbai Studio 等原贡献者所有。修改日期 2026-12-22。遵循 [GPL-3.0-or-later](LICENSE) 和原作[商标政策](TRADEMARK.md)，未经原作者背书。

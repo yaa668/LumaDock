@@ -28,3 +28,7 @@
 已核对 358 份 Swift 文件引用、Xcode 对象引用、Scheme 和图标尺寸。增加「构建流光Dock.command」供 Mac 本地双击构建。下载 ZIP 后解压到独立目录，不能在压缩包内直接运行。当前安装包仅计划使用临时签名。
 
 恢复时以 main 最新 SHA 为准。检查 [Actions](https://github.com/yaa668/LumaDock/actions/workflows/macos.yml) 对应运行的 build 作业。有失败先查看 build-logs 中的 release.log 和 test.log，处理第一条编译报错后重跑。成功后校验 LumaDock-1.0.0-test 中的 DMG，确认两个架构、权限与实际网络行为。
+
+### DMG 发布
+
+通过 macOS Intel 构建机交叉编译双架构包。打包后重新挂载镜像，检查版本、签名、架构和应用程序快捷方式。通过测试后向 Releases 发布 v1.0.0-test.1 及 SHA256SUMS.txt。恢复时以最新带发布标记的提交为准。

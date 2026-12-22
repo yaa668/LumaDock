@@ -2,35 +2,45 @@ name: 流光 Dock macOS
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified test image to Releases
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: macos15-${{ github.ref }}
-  cancel-in-progress: false
+  group: universal-dmg-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 35
+    runs-on: macos-26-intel
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Select Xcode 26
         run: |
           xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"
           sudo xcode-select -s "$xcode"
           xcodebuild -version
       - run: python3 Scripts/check_offline.py
-      - name: Build universal app and DMG
+      - name: Build and verify universal app and DMG
         run: bash Scripts/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: LumaDock-1.0.0-test
-          path: dist/*.dmg
+          path: dist/*
           if-no-files-found: error
       - name: Unit tests
         run: |
           set -o pipefail
-          xcodebuild test -project macos-dock-cc-v2.xcodeproj -scheme macos-dock-cc-v2 -configuration Debug -derivedDataPath build/Test -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | grep -E 'error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed' 
+          xcodebuild test -project macos-dock-cc-v2.xcodeproj -scheme macos-dock-cc-v2 -configuration Debug -derivedDataPath build/Test -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | awk '/error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed/'
+          grep -E 'Executed [1-9][0-9]* tests?, with 0 failures' build/test.log
       - name: Preserve compiler and test output
         if: always()
         uses: actions/upload-artifact@v4
@@ -38,3 +48,25 @@ jobs:
           name: build-logs
           path: build/*.log
           if-no-files-found: ignore
+  publish:
+    if: github.ref == 'refs/heads/main' && (inputs.publish || contains(github.event.head_commit.message, '[publish-dmg]'))
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LumaDock-1.0.0-test
+          path: dist
+      - name: Publish 流光 Dock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create v1.0.0-test.1 'LumaDock-1.0.0.dmg#流光 Dock-V1.0.0.dmg' SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title '流光 Dock 1.0.0 · macOS 测试版' \
+            --notes "支持 Intel 和 Apple Silicon。打开 DMG，将「流光 Dock」拖入「应用程序」。使用辅助功能管理窗口。仅临时签名，未经 Apple 公证，macOS 可能阻止启动。源码与构建脚本 https://github.com/$GH_REPO/tree/$GITHUB_SHA"
