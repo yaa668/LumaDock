@@ -533,7 +533,6 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
     ///    保险本身 2026-08-04 就有，但当时只接在状态栏那一个菜单上（`StatusMenuController`），
     ///    图标菜单一直漏着。
     /// 2. **摘掉鼠标移动监视器**（owner 2026-08-04 报「菜单里两个选项之间来回晃有粘滞感」）。
-    ///    `addGlobalMonitorForEvents` 在系统底层是一个事件拦截器；流光 Dock自己弹菜单时主循环切进事件跟踪模式，
     ///    拦截器的处理入口在该模式下不被服务，每个鼠标移动事件都要等到超时才继续送达——菜单高亮慢半拍。
     ///
     /// **`DOCK_MENU_HOVER_SUSPEND=0` 只关第 2 件**——它是那个手感优化的杀开关。通知注册本身

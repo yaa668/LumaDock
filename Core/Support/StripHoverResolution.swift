@@ -19,7 +19,6 @@ import CoreGraphics
 /// 整条任务条，所以指针每动一次都会重算，不依赖成对事件。
 ///
 /// 注意这**不是** AGENTS《Menus, Panels, And Screens》禁掉的常驻 `.mouseMoved` 全局监视器：
-/// 那条禁的是 `NSEvent.addGlobalMonitorForEvents`（事件 tap，全系统鼠标事件先过我们进程，
 /// 我们自己弹菜单时会把它拖慢 100ms）。这里是**我们自己窗口内**的普通跟踪区，性质不同。
 enum StripHoverResolution {
     /// 卡与卡之间的缝里，最多把命中区向外扩这么多（pt，未乘档位）。

@@ -25,6 +25,7 @@ final class FolderPopupModel: ObservableObject {
     }
 
     func stop() {
+        generation &+= 1
     }
 
     /// 目录读取走自己的串行队列而不是 `Task.detached`：点开弹窗是用户动作，扔进 Swift 协作线程池

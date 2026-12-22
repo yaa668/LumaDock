@@ -59,10 +59,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// 设置窗口不再放（仍不重复）。别再挪回设置窗口，除非 owner 再开口。
     private let launchAtLoginItem = NSMenuItem(title: String(localized: "Open at Login"), action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private let openLoginItemsSettingsItem = NSMenuItem(title: String(localized: "Open Login Items Settings…"), action: #selector(openLoginItemsSettings), keyEquivalent: "")
-    /// The menu's one update row, always present: 「检查更新…」, or 「安装 vX.Y.Z…」 with a red dot
-    /// while an update waits — the dot has to be seen even when nobody went looking. Both
-    /// states run the same Sparkle check, and swapping text instead of adding a row keeps the
-    /// menu's height fixed while it is on screen (a taskbar-anchored menu would drift).
     /// 流光 Dock组的分组标题，恒不可点（title 在 refreshEdgeSectionTitle 里随热键注册状态落）。
     private let edgeSectionItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let edgeSectionHeader = MenuStaticSectionHeaderView(title: "")
@@ -672,10 +668,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         settingsCoordinator.openLoginItemsSettings()
     }
 
-    /// Sparkle 自带全套结果界面，而且用户主动发起的检查它保证会置前，
-    /// 所以这里既不用 `NSAlert`、也不用 `runModalInForeground`。
-    /// This one menu row handles manual checks, available updates and ready-to-restart updates.
-    /// For a prepared update, Sparkle resumes the installer instead of checking the feed.
 
     @objc private func openAccessibilitySettings() {
         guard let url = AccessibilitySettingsLink.url else { return }
