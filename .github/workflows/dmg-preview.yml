@@ -1,0 +1,31 @@
+name: Publish verified preview image
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dmg-preview.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preview:
+    if: contains(github.event.head_commit.message, '[preview-1532e00]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51090513613
+          name: LumaDock-1.0.0-test
+          path: dist
+      - name: Validate exact release image and publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          echo '7ab647d8c72662a87f3def892b02c0d85bdf555f56faf98912d36f76f02f6563  LumaDock-1.0.0.dmg' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.0-preview.1 'LumaDock-1.0.0.dmg#流光 Dock-V1.0.0.dmg' SHA256SUMS.txt \
+            --target 1532e0094125ce4c8c694c50db186b5b35a4a9fa --prerelease --title '流光 Dock 1.0.0 · 预览版' \
+            --notes '适用于 Intel 和 Apple Silicon。打开 DMG，将「流光 Dock」拖到「应用程序」。运行需辅助功能权限。已完成 DMG 回挂、版本、双架构和临时签名检查。未经 Apple 公证，系统可能阻止启动。此版本打包后，测试工程因旧模块名未能启动。尚未完成真机和离线流量验证。源代码与构建脚本见本页 Source code。'
+          gh release view v1.0.0-preview.1 --json url,assets --jq '.url, .assets[].url'

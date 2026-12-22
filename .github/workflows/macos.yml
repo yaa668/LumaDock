@@ -30,8 +30,10 @@ jobs:
           xcodebuild -version
       - run: python3 Scripts/check_offline.py
       - name: Build and verify universal app and DMG
+        if: "!contains(github.event.head_commit.message, '[tests-only]')"
         run: bash Scripts/build.sh
       - uses: actions/upload-artifact@v4
+        if: "!contains(github.event.head_commit.message, '[tests-only]')"
         with:
           name: LumaDock-1.0.0-test
           path: dist/*
@@ -39,6 +41,7 @@ jobs:
       - name: Unit tests
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild test -project macos-dock-cc-v2.xcodeproj -scheme macos-dock-cc-v2 -configuration Debug -derivedDataPath build/Test -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | awk '/error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed/'
           grep -E 'Executed [1-9][0-9]* tests?, with 0 failures' build/test.log
       - name: Preserve compiler and test output

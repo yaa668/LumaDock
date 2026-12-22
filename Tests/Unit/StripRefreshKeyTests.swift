@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import macos_dock_cc_v2
+@testable import LumaDock
 
 final class StripRefreshKeyTests: XCTestCase {
     private let screenA = "display-a"
