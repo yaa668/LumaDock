@@ -1,8 +1,10 @@
 # 流光 Dock
 
-## [下载流光 Dock 安装包（GitHub Releases）](https://github.com/yaa668/LumaDock/releases)
+## [直接下载「流光 Dock」1.0.0 预览版 DMG](https://github.com/yaa668/LumaDock/raw/refs/heads/main/downloads/LumaDock-1.0.0.dmg)
 
-请选择带有 DMG 附件的测试版本。安装包内的应用名为「流光 Dock」。若暂无附件，请查看[打包进度](https://github.com/yaa668/LumaDock/actions/workflows/macos.yml)。
+[下载目录](downloads/) · [SHA-256 校验文件](downloads/SHA256SUMS.txt) · [此镜像对应源码](https://github.com/yaa668/LumaDock/tree/1532e0094125ce4c8c694c50db186b5b35a4a9fa)
+
+支持 Intel 和 Apple Silicon。此预览版仅临时签名，未经过 Apple 公证或真机验收。
 
 ![流光 Dock](Resources/Assets.xcassets/AppIcon.appiconset/icon-128.png)
 

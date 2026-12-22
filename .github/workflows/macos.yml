@@ -2,7 +2,7 @@ name: 流光 Dock macOS
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'downloads/**', '.github/workflows/dmg-preview.yml']
   workflow_dispatch:
     inputs:
       publish:
