@@ -70,13 +70,6 @@ enum HoverStyle: String, CaseIterable {
     }
 }
 
-/// 用户自定义的显隐任务条快捷键（nil = 默认 ⌥⇧⌘D）。
-/// `glyphs` 在录制那一刻由 NSEvent 的字符定格（理由见 `HotKeyGlyphs`），展示端只读它。
-struct StoredHotKeyShortcut: Equatable {
-    let keyCode: UInt32
-    let carbonModifiers: UInt32
-    let glyphs: String
-}
 
 
 @MainActor
@@ -133,26 +126,14 @@ final class AppSettingsStore: ObservableObject {
     /// 但这个功能会真的去改写**别人应用**的窗口尺寸，所以不能因为一次升级就替老用户打开，
     /// 播种走 `seedWindowLiftEnabledForFreshInstall()`，见那里的注释。
     @Published private(set) var windowLiftEnabled: Bool
-    /// 标准绿灯 / Control-Command-F 输入投递前预测隐藏任务条，默认开启。
-    @Published private(set) var fullscreenIntentEnabled: Bool
-    /// 自定义显隐任务条快捷键；nil = 默认 ⌥⇧⌘D。**只由 `SettingsCoordinator.applyEdgeToggleShortcut`
-    /// 在注册成功后写入**——先落盘再注册失败会让存的键和实际生效的键分家。
-    @Published private(set) var edgeToggleShortcut: StoredHotKeyShortcut?
     /// See `AppearanceMode`. Missing or unrecognised stored value = `system`.
     @Published private(set) var appearanceMode: AppearanceMode
-    /// 全局反转鼠标滚轮（只反离散滚轮，触控板 / 妙控鼠标不动）。**默认关**——
-    /// 改写全系统输入事件的能力必须由用户主动选择，理由同 `windowLiftEnabled`。
-    @Published private(set) var scrollReverserEnabled: Bool
     /// 任务条显示位置。默认 `.followMouse` = 现状（底边停留切屏）；`.pinned` 固定到某屏。
     @Published private(set) var taskbarScreenPlacement: TaskbarScreenPlacement
     /// 多屏模式下用户选择不展示任务条的屏幕 UUID 集合（空集合 = 所有在场屏都展示）。
     @Published private(set) var multiDisplayExcludedDisplayUUIDs: Set<String>
     /// 最近一次使用的多屏显示方式（镜像栏 / 每屏独立栏），从跟随或单屏切入多屏时沿用。
     @Published private(set) var lastMultiDisplayMode: TaskbarScreenMode
-    /// 这台机器上已经成功提交过邮箱订阅。只用来把设置里那段订阅区块收起来，
-    /// 免得已经留过邮箱的人被同一段话反复看见。**不是**「是否为原始用户」的凭据——
-    /// 那个凭据是 `InstallationRecord` 的首装时间戳，以及服务端那份名单。
-    @Published private(set) var hasSubscribed: Bool
     /// 这台机器已经看过首次运行的欢迎引导（建议隐藏系统 Dock 那一屏）。
     /// 一次性显示状态，和「有没有真的去隐藏」无关——用户点了「以后再说」也算看过，
     /// 不再骚扰；想改的人走状态栏菜单里那条系统 Dock 滑杆。
@@ -196,7 +177,6 @@ final class AppSettingsStore: ObservableObject {
             Keys.showShelf: true,
             Keys.showTrash: true,
             Keys.frontWindowBar: false,
-            Keys.fullscreenIntentEnabled: true,
             Keys.nativeDockAutoHideDelay: Self.defaultNativeDockAutoHideDelay,
             // 首次安装 = 常驻；remembered 的种子仍是有限档，见常量注释。
             Keys.edgeAutoHideDelay: Self.firstRunEdgeAutoHideDelay,
@@ -213,14 +193,10 @@ final class AppSettingsStore: ObservableObject {
         // 会改写别人应用的窗口尺寸，不能靠一次升级静默生效。
         windowLiftEnabled = defaults.bool(forKey: Keys.windowLiftEnabled)
         // 同样有意不进 register：缺键即 false = 还没订阅过。
-        hasSubscribed = defaults.bool(forKey: Keys.hasSubscribed)
         // 同上：缺键即 false = 还没看过欢迎引导。
         hasSeenWelcome = defaults.bool(forKey: Keys.hasSeenWelcome)
-        fullscreenIntentEnabled = defaults.bool(forKey: Keys.fullscreenIntentEnabled)
         // 有意不 register：缺键即 nil = 默认 ⌥⇧⌘D；坏数据（手改过、类型不对）也回落 nil。
-        edgeToggleShortcut = Self.storedHotKeyShortcut(defaults.dictionary(forKey: Keys.edgeToggleShortcut))
         // 同样有意不 register：缺键即 false 正好是「默认关」，注册个 false 会让人误读成默认开。
-        scrollReverserEnabled = defaults.bool(forKey: Keys.scrollReverserEnabled)
         // Read only, never written back here: a missing key keeps meaning "follow the system".
         appearanceMode = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .default
         // 有意不 register：缺键即 followMouse = 现状行为，老用户升级无感。
@@ -342,23 +318,6 @@ final class AppSettingsStore: ObservableObject {
         }
     }
 
-    /// 只应由 `SettingsCoordinator.applyEdgeToggleShortcut` 在**注册成功后**调用（见属性注释）。
-    func setEdgeToggleShortcut(_ value: StoredHotKeyShortcut?) {
-        guard edgeToggleShortcut != value else { return }
-        edgeToggleShortcut = value
-        guard let value else {
-            defaults.removeObject(forKey: Keys.edgeToggleShortcut)
-            return
-        }
-        defaults.set(
-            [
-                "keyCode": Int(value.keyCode),
-                "modifiers": Int(value.carbonModifiers),
-                "glyphs": value.glyphs,
-            ],
-            forKey: Keys.edgeToggleShortcut
-        )
-    }
 
     func setAppearanceMode(_ value: AppearanceMode) {
         guard appearanceMode != value else { return }
@@ -366,11 +325,6 @@ final class AppSettingsStore: ObservableObject {
         defaults.set(value.rawValue, forKey: Keys.appearance)
     }
 
-    func setScrollReverserEnabled(_ value: Bool) {
-        guard scrollReverserEnabled != value else { return }
-        scrollReverserEnabled = value
-        defaults.set(value, forKey: Keys.scrollReverserEnabled)
-    }
 
     func setTaskbarScreenPlacement(_ value: TaskbarScreenPlacement) {
         consumeTaskbarPerDisplaySeedIfPresent()
@@ -516,18 +470,6 @@ final class AppSettingsStore: ObservableObject {
         return PinnedScreenSelection(uuid: uuid, name: name)
     }
 
-    private static func storedHotKeyShortcut(_ dict: [String: Any]?) -> StoredHotKeyShortcut? {
-        guard let dict,
-              let keyCode = dict["keyCode"] as? Int, keyCode >= 0, keyCode <= 0xFFFF,
-              let modifiers = dict["modifiers"] as? Int, modifiers >= 0,
-              let glyphs = dict["glyphs"] as? String, !glyphs.isEmpty
-        else { return nil }
-        return StoredHotKeyShortcut(
-            keyCode: UInt32(keyCode),
-            carbonModifiers: UInt32(modifiers),
-            glyphs: glyphs
-        )
-    }
 
     func setHoverStyle(_ value: HoverStyle) {
         guard hoverStyle != value else { return }
@@ -593,11 +535,6 @@ final class AppSettingsStore: ObservableObject {
         defaults.set(value, forKey: Keys.windowLiftEnabled)
     }
 
-    func setHasSubscribed(_ value: Bool) {
-        guard hasSubscribed != value else { return }
-        hasSubscribed = value
-        defaults.set(value, forKey: Keys.hasSubscribed)
-    }
 
     func setHasSeenWelcome(_ value: Bool) {
         guard hasSeenWelcome != value else { return }
@@ -605,11 +542,6 @@ final class AppSettingsStore: ObservableObject {
         defaults.set(value, forKey: Keys.hasSeenWelcome)
     }
 
-    func setFullscreenIntentEnabled(_ value: Bool) {
-        guard fullscreenIntentEnabled != value else { return }
-        fullscreenIntentEnabled = value
-        defaults.set(value, forKey: Keys.fullscreenIntentEnabled)
-    }
 
     func setLaunchAtLogin(_ value: Bool) {
         guard launchAtLogin != value else { return }
@@ -753,10 +685,6 @@ private enum Keys {
     /// written or removed — a choice made for that older look is not carried over.
     static let appearance = "app.lumadock.desktop.appearance"
     static let windowLiftEnabled = "app.lumadock.desktop.windowLiftEnabled"
-    static let fullscreenIntentEnabled = "app.lumadock.desktop.fullscreenIntentEnabled"
-    /// 自定义显隐快捷键（字典：keyCode / modifiers / glyphs）。缺键 = 默认 ⌥⇧⌘D。
-    static let edgeToggleShortcut = "app.lumadock.desktop.hotKey.edgeAutoHideMode"
-    static let scrollReverserEnabled = "app.lumadock.desktop.scrollReverserEnabled"
     /// 任务条显示位置（followMouse / pinned / allScreens / allScreensPerDisplay）。缺键 = followMouse。
     /// ⚠️ 旧的 `app.lumadock.desktop.displayMode`（早期「单屏/多屏」档，已随功能删除）是孤儿键，
     /// **永不再读**（`Docs/05`）——新功能只认下面这两个键。
@@ -771,7 +699,6 @@ private enum Keys {
     /// false = already consumed.
     static let taskbarScreenPerDisplaySeedPending = "app.lumadock.desktop.taskbarScreen.perDisplaySeedPending"
     /// ⚠️ 这个键名进了用户磁盘。改名 = 所有已订阅的人重新看到订阅区块。
-    static let hasSubscribed = "app.lumadock.desktop.hasSubscribed"
     /// ⚠️ 同上：改名 = 所有老用户下次启动被欢迎引导再拦一次。
     static let hasSeenWelcome = "app.lumadock.desktop.hasSeenWelcome"
     static let nativeDockAutoHideEnabled = "app.lumadock.desktop.autoHide.nativeDock.enabled"

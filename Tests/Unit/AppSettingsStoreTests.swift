@@ -400,19 +400,6 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertFalse(store.windowLiftEnabled)
     }
 
-    @MainActor
-    func testFullscreenIntentDefaultsToOnAndPersists() {
-        let defaults = makeDefaults()
-        XCTAssertTrue(AppSettingsStore(defaults: defaults).fullscreenIntentEnabled)
-
-        let store = AppSettingsStore(defaults: defaults)
-        store.setFullscreenIntentEnabled(false)
-        XCTAssertFalse(store.fullscreenIntentEnabled)
-        XCTAssertFalse(AppSettingsStore(defaults: defaults).fullscreenIntentEnabled)
-
-        store.setFullscreenIntentEnabled(true)
-        XCTAssertTrue(AppSettingsStore(defaults: defaults).fullscreenIntentEnabled)
-    }
 
     @MainActor
     func testHoverStyleRewritesCorruptStoredValueToTheDefault() {
@@ -1071,51 +1058,6 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertEqual(orphaned.string(forKey: "app.lumadock.desktop.appearanceMode"), "dark")
     }
 
-    func testScrollReverserDefaultsOffAndRoundTrips() {
-        let defaults = makeDefaults()
-        let store = AppSettingsStore(defaults: defaults)
-        XCTAssertFalse(store.scrollReverserEnabled, "改写全系统输入事件的能力必须默认关")
-
-        store.setScrollReverserEnabled(true)
-        XCTAssertTrue(store.scrollReverserEnabled)
-        XCTAssertTrue(AppSettingsStore(defaults: defaults).scrollReverserEnabled, "跨启动往返")
-
-        store.setScrollReverserEnabled(false)
-        XCTAssertFalse(AppSettingsStore(defaults: defaults).scrollReverserEnabled)
-    }
-
-    // MARK: - 自定义显隐快捷键存储
-
-    func testEdgeToggleShortcutDefaultsToNilAndRoundTrips() {
-        let defaults = makeDefaults()
-        let store = AppSettingsStore(defaults: defaults)
-        XCTAssertNil(store.edgeToggleShortcut, "缺键 = 默认 ⌥⇧⌘D")
-
-        let custom = StoredHotKeyShortcut(keyCode: 40, carbonModifiers: 4352, glyphs: "⌃⌘K")
-        store.setEdgeToggleShortcut(custom)
-        XCTAssertEqual(store.edgeToggleShortcut, custom)
-
-        let reloaded = AppSettingsStore(defaults: defaults)
-        XCTAssertEqual(reloaded.edgeToggleShortcut, custom, "跨启动往返")
-    }
-
-    func testEdgeToggleShortcutResetRemovesKeyAndMalformedFallsBackToNil() {
-        let defaults = makeDefaults()
-        let store = AppSettingsStore(defaults: defaults)
-        store.setEdgeToggleShortcut(StoredHotKeyShortcut(keyCode: 40, carbonModifiers: 4352, glyphs: "⌃⌘K"))
-
-        store.setEdgeToggleShortcut(nil)
-        XCTAssertNil(store.edgeToggleShortcut)
-        XCTAssertNil(defaults.dictionary(forKey: "app.lumadock.desktop.hotKey.edgeAutoHideMode"), "恢复默认要删键，不是写空值")
-
-        // 坏数据（类型不对 / 字段缺失 / 超范围）一律回落 nil，不能让启动读入炸掉或存半个键。
-        defaults.set(["keyCode": "not-a-number", "glyphs": "X"], forKey: "app.lumadock.desktop.hotKey.edgeAutoHideMode")
-        XCTAssertNil(AppSettingsStore(defaults: defaults).edgeToggleShortcut)
-        defaults.set(["keyCode": 99999, "modifiers": 256, "glyphs": "X"], forKey: "app.lumadock.desktop.hotKey.edgeAutoHideMode")
-        XCTAssertNil(AppSettingsStore(defaults: defaults).edgeToggleShortcut, "keyCode 超出 16 位不认")
-        defaults.set(["keyCode": 40, "modifiers": 256, "glyphs": ""], forKey: "app.lumadock.desktop.hotKey.edgeAutoHideMode")
-        XCTAssertNil(AppSettingsStore(defaults: defaults).edgeToggleShortcut, "空字形不认")
-    }
 
     // MARK: - 菜单分组标题纯逻辑
 

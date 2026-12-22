@@ -224,7 +224,7 @@ enum IssueList {
 final class IssueLog {
     // Unit tests recompile app sources and drive real AppTracker paths; without this the
     // release preflight's test run would write fake events into the user's own issue log.
-    static let shared = IssueLog(enabled: DebugSwitch.issueLog.isEnabled() && NSClassFromString("XCTestCase") == nil)
+    static let shared = IssueLog(enabled: false)
     static let retention: TimeInterval = 14 * 24 * 60 * 60
     static let byteLimit = 256 * 1024
     static let aggregationInterval: TimeInterval = 10 * 60

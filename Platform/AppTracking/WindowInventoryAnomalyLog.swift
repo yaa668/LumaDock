@@ -557,7 +557,7 @@ struct WindowInventoryLogConfiguration {
         let library = fileManager.urls(for: .libraryDirectory, in: .userDomainMask).first
             ?? fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Library", isDirectory: true)
         return Self(
-            enabled: resolvedEnabled(environment: environment, defaults: defaults),
+            enabled: false,
             directoryURL: library
                 .appendingPathComponent("Logs", isDirectory: true)
                 .appendingPathComponent("app.lumadock.desktop", isDirectory: true),

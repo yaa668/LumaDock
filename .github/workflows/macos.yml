@@ -6,11 +6,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: macos-${{ github.ref }}
+  group: macos15-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -31,3 +31,10 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project macos-dock-cc-v2.xcodeproj -scheme macos-dock-cc-v2 -configuration Debug -derivedDataPath build/Test -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | grep -E 'error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed' 
+      - name: Preserve compiler and test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build/*.log
+          if-no-files-found: ignore
