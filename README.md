@@ -1,14 +1,14 @@
 # 流光 Dock
 
-## [直接下载「流光 Dock」1.0.0 预览版 DMG](https://github.com/yaa668/LumaDock/raw/refs/heads/main/downloads/LumaDock-1.0.0.dmg)
+## [直接下载「流光 Dock」1.0.0 正式版 DMG](https://github.com/yaa668/LumaDock/releases/download/v1.0.0/LumaDock-1.0.0.dmg)
 
-[下载目录](downloads/) · [SHA-256 校验文件](downloads/SHA256SUMS.txt) · [此镜像对应源码](https://github.com/yaa668/LumaDock/tree/1532e0094125ce4c8c694c50db186b5b35a4a9fa)
+[正式版发布页](https://github.com/yaa668/LumaDock/releases/tag/v1.0.0) · [备用下载](downloads/) · [SHA-256 校验文件](downloads/SHA256SUMS.txt) · [此镜像对应源码](https://github.com/yaa668/LumaDock/tree/1532e0094125ce4c8c694c50db186b5b35a4a9fa)
 
-支持 Intel 和 Apple Silicon。此预览版仅临时签名，未经过 Apple 公证或真机验收。
+支持 Intel 和 Apple Silicon。此版本仅临时签名，未经过 Apple 公证或真机验收。
 
 ![流光 Dock](Resources/Assets.xcassets/AppIcon.appiconset/icon-128.png)
 
-macOS 原生多窗口任务栏，目标版本 1.0.0，开发测试中。以窗口显示标题，支持拖拽排序、多屏、最小化、抽屉及自动隐藏。源自 [Tungsten Edge 0.19.1](https://github.com/moonbai-studio/tungsten-edge/tree/6528217f49307828e6d5e09ce7e3ef3a223839c9)，由本项目独立修改。原作版权归 Moonbai Studio 等原贡献者所有。修改日期 2026-12-22。遵循 [GPL-3.0-or-later](LICENSE) 和原作[商标政策](TRADEMARK.md)，未经原作者背书。
+macOS 原生多窗口任务栏，正式版 1.0.0。以窗口显示标题，支持拖拽排序、多屏、最小化、抽屉及自动隐藏。源自 [Tungsten Edge 0.19.1](https://github.com/moonbai-studio/tungsten-edge/tree/6528217f49307828e6d5e09ce7e3ef3a223839c9)，由本项目独立修改。原作版权归 Moonbai Studio 等原贡献者所有。修改日期 2026-12-22。遵循 [GPL-3.0-or-later](LICENSE) 和原作[商标政策](TRADEMARK.md)，未经原作者背书。
 
 ## 运行和权限
 

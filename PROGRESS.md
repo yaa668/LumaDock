@@ -38,3 +38,7 @@
 构建 51090513613 的 Release 产物来自 1532e0094125ce4c8c694c50db186b5b35a4a9fa。已在 Mac 重新挂载并检查临时签名、应用标识、版本、Intel 和 Apple Silicon 架构。独立下载校验 SHA-256 为 7ab647d8c72662a87f3def892b02c0d85bdf555f56faf98912d36f76f02f6563。原测试工程的模块名导致测试未启动，现已将 40 个测试文件改为引用 LumaDock，单独重跑。发布此已验证镜像时明确标注预览状态。
 
 GitHub Releases 返回 403，改用 downloads 目录存储测试镜像。对应源码固定为 1532e00。
+
+### v1.0.0 正式发布
+
+按用户指示在 GitHub Releases 发布已验签的同一份镜像，不更换二进制。发布工作流检查 Latest 标签并回下载比对。临时签名及未公证状态见 RELEASE.md。
