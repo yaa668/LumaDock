@@ -481,15 +481,16 @@ final class DragControllerConversionTests: XCTestCase {
     // MARK: - 进抽屉体换位图 + 重新锚定（owner 2026-08-19：进抽屉后大卡压在抽屉边上）
 
     /// `reanchor: true`：抓取偏移按新旧位图尺寸比例缩放，指针停在图标上同一个相对位置。
-    func testReanchoredSnapshotScalesTheGrabOffset() throws {
-        // 重锚要等载体「抬起」，而抬起按显示帧计时——GitHub 的无头 runner 没有会刷新的显示器，
-        // `carrierLifted` 永远不会变 true。本机照常跑；CI 上跳过，不改断言。
-        try XCTSkipIf(ProcessInfo.processInfo.environment["CI"] != nil, "needs a refreshing display; skipped on CI")
+    func testReanchoredSnapshotScalesTheGrabOffset() async throws {
         controller.beginDrag(payload: payload(.strip, "app"), startScreenLocation: outsideZone,
                              grabOffset: CGSize(width: 10, height: -6), sourceScreenRect: .zero,
                              pose: .resting, snapshot: stubSnapshot(side: 4))
-        waitUntil { controller.hiddenSlotPayload != nil }
-        waitUntil { controller.carrierLifted }       // 抬起之后才允许重锚
+        // The lift timer schedules a MainActor task. Yield the actor instead of spinning a nested run loop.
+        let start = DispatchTime.now().uptimeNanoseconds
+        while !controller.carrierLifted && DispatchTime.now().uptimeNanoseconds - start < 3_000_000_000 {
+            try await Task.sleep(nanoseconds: 5_000_000)
+        }
+        XCTAssertNotNil(controller.hiddenSlotPayload)
         XCTAssertTrue(controller.carrierLifted)
         controller.setCarrierSnapshot(stubSnapshot(side: 2), reanchor: true)
         XCTAssertEqual(controller.grabOffset.width, 5, accuracy: 0.0001)

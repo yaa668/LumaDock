@@ -202,10 +202,11 @@ final class FinderTrashTests: XCTestCase {
         let withOther = snapshot([docs, trash])
         XCTAssertEqual(TrashWindowAbsorption.absorbedWindowIDs(in: withOther, trashTitles: titles),
                        [trash.id])
-        // The remaining Finder card counts alone again, so it renders as the bare icon.
+        // The remaining Finder window keeps its own title when Trash is absorbed.
         let items = StripItem.items(from: TrashWindowAbsorption.removing([trash.id], from: withOther))
         XCTAssertEqual(items.map(\.id), [docs.id.rawValue])
-        XCTAssertFalse(items[0].showsTitle)
+        XCTAssertTrue(items[0].showsTitle)
+        XCTAssertEqual(items[0].title, "归档")
         // A lone Trash window is the only Finder card: absorbing it would take Finder off the bar.
         XCTAssertTrue(TrashWindowAbsorption.absorbedWindowIDs(in: snapshot([trash]), trashTitles: titles).isEmpty)
         // A tab group showing the Trash tab keeps its card.

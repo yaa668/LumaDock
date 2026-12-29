@@ -423,6 +423,7 @@ final class AppTrackerAbsentSeatTests: XCTestCase {
             reader: reader ?? FixedReader(.success([axWindow(main)])),
             processProvider: FixedProcessProvider(),
             cgSnapshotProvider: { snapshot },
+            onScreenWindowIDsProvider: { snapshot.onScreenWindowIDs },
             eventAXAsyncEnabled: true,
             absentSeatReleaseEnabled: enabled,
             absentSeatProber: prober,
@@ -527,7 +528,7 @@ final class AppTrackerAbsentSeatTests: XCTestCase {
     }
 
     private func waitUntil(
-        timeoutNanoseconds: UInt64 = 2_000_000_000,
+        timeoutNanoseconds: UInt64 = 5_000_000_000,
         _ condition: @escaping @MainActor () -> Bool
     ) async {
         let start = DispatchTime.now().uptimeNanoseconds

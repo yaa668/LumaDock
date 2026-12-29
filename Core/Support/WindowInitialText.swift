@@ -67,8 +67,7 @@ enum WindowLabelPresentation {
         mode == .iconOnly && wouldShowTitle
     }
 
-    /// Text of the hover bubble for a window card. Auto / fixed width: always the app name.
-    /// Icon-only: the window title for cards that would otherwise carry one.
+    /// Real windows use their unabridged title in all modes. Launchers use the application name.
     static func bubbleTitle(mode: WindowLabelMode, wouldShowTitle: Bool,
                             windowTitle: String, appName: String) -> String {
         guard wouldShowTitle,
