@@ -1,8 +1,8 @@
 # 流光 Dock
 
-## [直接下载「流光 Dock」1.0.0 正式版 DMG](https://github.com/yaa668/LumaDock/releases/download/v1.0.0/LumaDock-1.0.0.dmg)
+## [直接下载「流光 Dock」1.0.1 正式版 DMG](https://github.com/yaa668/LumaDock/releases/download/v1.0.1/LumaDock-1.0.1.dmg)
 
-[正式版发布页](https://github.com/yaa668/LumaDock/releases/tag/v1.0.0) · [备用下载](downloads/) · [SHA-256 校验文件](downloads/SHA256SUMS.txt) · [此镜像对应源码](https://github.com/yaa668/LumaDock/tree/1532e0094125ce4c8c694c50db186b5b35a4a9fa)
+[正式版发布页](https://github.com/yaa668/LumaDock/releases/tag/v1.0.1) · [校验文件](https://github.com/yaa668/LumaDock/releases/download/v1.0.1/SHA256SUMS.txt) · [对应源码](https://github.com/yaa668/LumaDock/tree/v1.0.1) · [构建与测试](https://github.com/yaa668/LumaDock/actions/runs/52505279234) · [历史版本](downloads/)
 
 支持 Intel 和 Apple Silicon。此版本仅临时签名，未经过 Apple 公证或真机验收。
 
