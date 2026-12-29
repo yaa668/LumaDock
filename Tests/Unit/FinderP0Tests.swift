@@ -1557,7 +1557,15 @@ final class FinderP0Tests: XCTestCase {
         )
     }
 
-    func testStripItemsHideTitleForSingleAppCard() {
+    func testLauncherStaysCompactEvenWithMultipleCards() {
+        let record = WindowRecord(id: WindowID(rawValue: "app-com.apple.Safari"),
+                                  appID: AppID(rawValue: "com.apple.Safari"), pid: 101,
+                                  bundleIdentifier: "com.apple.Safari", title: "Safari",
+                                  bounds: nil, status: .inactive)
+        XCTAssertFalse(StripItem(record: record, sameAppCardCount: 2).showsTitle)
+    }
+
+    func testStripItemsShowTitleForSingleAppCard() {
         let record = windowRecord(
             id: WindowID(rawValue: "cg-chrome-1"),
             pid: 101,
@@ -1570,7 +1578,7 @@ final class FinderP0Tests: XCTestCase {
         let items = StripItem.items(from: retainedSnapshot(record))
 
         XCTAssertEqual(items.count, 1)
-        XCTAssertFalse(items[0].showsTitle)
+        XCTAssertTrue(items[0].showsTitle)
         XCTAssertEqual(items[0].sameAppCardCount, 1)
     }
 
@@ -1624,7 +1632,7 @@ final class FinderP0Tests: XCTestCase {
         XCTAssertEqual(items.map(\.sameAppCardCount), [2, 2])
     }
 
-    func testStripItemsHideTitlesForDifferentSingleAppCards() {
+    func testStripItemsShowTitlesForDifferentSingleAppCards() {
         let chrome = windowRecord(
             id: WindowID(rawValue: "cg-chrome-1"),
             pid: 101,
@@ -1644,7 +1652,7 @@ final class FinderP0Tests: XCTestCase {
 
         let items = StripItem.items(from: retainedSnapshot(chrome, terminal))
 
-        XCTAssertEqual(items.map(\.showsTitle), [false, false])
+        XCTAssertEqual(items.map(\.showsTitle), [true, true])
     }
 
     // MARK: - 原生标签组合并（2026-06-14）
@@ -1680,8 +1688,8 @@ final class FinderP0Tests: XCTestCase {
         XCTAssertEqual(items.count, 1)
         let chip = items[0]
         XCTAssertEqual(Set(chip.memberWindowIDs), ["cgw-240522", "cgw-249469"])
-        // 单个标签组 → 图标-only（与单窗口一致），sameAppCardCount 按合并后的卡计数
-        XCTAssertFalse(chip.showsTitle)
+        // 单个标签组 → 显示选中标签标题（与单窗口一致），sameAppCardCount 按合并后的卡计数
+        XCTAssertTrue(chip.showsTitle)
         XCTAssertEqual(chip.sameAppCardCount, 1)
         // SwiftUI 身份锚 = AppTracker 分配的稳定座位 token（不随 active cgID 切换 → 不抖）
         XCTAssertEqual(chip.id, "tabgrp-30201-s1")

@@ -137,6 +137,7 @@ struct ChipView: View, Equatable {
         Group {
             if wouldShowTitle && !labelSizing.isIconOnly {
                 multiWindowChip
+                    .opacity(effectiveStatus == "minimized" ? 0.65 : 1)
             } else {
                 bareIconChip
             }

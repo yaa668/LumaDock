@@ -6,7 +6,7 @@ struct WindowLabelWidth: Equatable {
     static let maximum: CGFloat = 150
     static let `default` = WindowLabelWidth(points: 75)
     /// Automatic mode retains its original title ceiling independently of the fixed-width slider.
-    static let automatic = WindowLabelWidth(points: 140)
+    static let automatic = WindowLabelWidth(points: 132) // 180 pt including icon, gap and padding
     let points: CGFloat
 
     init(clamping raw: CGFloat) {

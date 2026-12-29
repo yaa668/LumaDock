@@ -8,7 +8,7 @@ final class PanelGeometryTests: XCTestCase {
             (.nan, 75), (.infinity, 75), (-.infinity, 75)] {
             XCTAssertEqual(WindowLabelWidth(clamping: raw).points, expected)
         }
-        XCTAssertEqual(ChipLabelSizing.default.width.points, 140)
+        XCTAssertEqual(ChipLabelSizing.default.width.points, 132)
         XCTAssertEqual(WindowLabelWidth.default.points, 75)
         XCTAssertFalse(ChipLabelSizing.default.isFixed)
     }

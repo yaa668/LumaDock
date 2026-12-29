@@ -34,12 +34,12 @@ final class WindowInitialTextTests: XCTestCase {
         }
     }
 
-    func testBubbleShowsWindowTitleOnlyInIconOnlyModeForTitledCards() {
+    func testBubbleShowsWindowTitleInAllModesForTitledCards() {
         func bubble(_ mode: WindowLabelMode, _ titled: Bool, _ title: String = "Report.docx") -> String {
             WindowLabelPresentation.bubbleTitle(mode: mode, wouldShowTitle: titled, windowTitle: title, appName: "Pages")
         }
-        XCTAssertEqual(bubble(.automatic, true), "Pages")
-        XCTAssertEqual(bubble(.fixedWidth, true), "Pages")
+        XCTAssertEqual(bubble(.automatic, true), "Report.docx")
+        XCTAssertEqual(bubble(.fixedWidth, true), "Report.docx")
         XCTAssertEqual(bubble(.iconOnly, true), "Report.docx")
         XCTAssertEqual(bubble(.iconOnly, false), "Pages")
         XCTAssertEqual(bubble(.iconOnly, true, "  "), "Pages")

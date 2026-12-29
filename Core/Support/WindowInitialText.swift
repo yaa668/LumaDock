@@ -71,7 +71,7 @@ enum WindowLabelPresentation {
     /// Icon-only: the window title for cards that would otherwise carry one.
     static func bubbleTitle(mode: WindowLabelMode, wouldShowTitle: Bool,
                             windowTitle: String, appName: String) -> String {
-        guard mode == .iconOnly, wouldShowTitle,
+        guard wouldShowTitle,
               !windowTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return appName }
         return windowTitle
     }

@@ -12,7 +12,7 @@ final class WindowTitleTooltipTests: XCTestCase {
             let scale = DockPanelHeight(clamping: CGFloat(height)).scale
             for title in ["", "A", "Projects", String(repeating: "long title ", count: 20)] {
                 let intrinsic = WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale)
-                let legacy = ceil(min(intrinsic, 140 * scale))
+                let legacy = ceil(min(intrinsic, 132 * scale))
                 XCTAssertEqual(ChipPillMetrics.labelWidth(title: title, scale: scale, sizing: .default), legacy)
                 XCTAssertEqual(ChipPillMetrics.width(title: title, scale: scale, sizing: .default), 48 * scale + legacy)
             }
@@ -112,8 +112,9 @@ final class WindowTitleTooltipTests: XCTestCase {
             XCTAssertEqual(WindowTitleTextMetrics.maximumWidth(for: tier.scale),
                            WindowTitleTextMetrics.maximumWidth * tier.scale, accuracy: 0.001)
         }
-        // 中档必须与历史字面值一致。
-        XCTAssertEqual(WindowTitleTextMetrics.maximumWidth(for: 1.0), 140)
+        // 原生高度时整张卡最多 180pt。
+        XCTAssertEqual(WindowTitleTextMetrics.maximumWidth(for: 1.0), 132)
+        XCTAssertEqual(ChipPillMetrics.width(title: String(repeating: "长", count: 80), scale: 1), 180)
     }
 
     // 截断判定（`isTruncated` / `needsTooltip`）连同它的三条测试于 2026-08-17 删除：

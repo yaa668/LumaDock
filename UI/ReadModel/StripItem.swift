@@ -93,8 +93,8 @@ struct StripItem: Hashable {
         self.appID = representative.appID.rawValue
         self.bundleIdentifier = representative.bundleIdentifier
         self.sameAppCardCount = sameAppCardCount
-        self.showsTitle = sameAppCardCount >= 2
         self.isAppLevelFallback = token.hasPrefix("app-")
+        self.showsTitle = !self.isAppLevelFallback
         self.canMinimize = self.isAppLevelFallback == false
         self.canHide = true
         self.canClose = self.isAppLevelFallback == false
