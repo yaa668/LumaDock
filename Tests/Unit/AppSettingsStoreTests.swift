@@ -4,6 +4,17 @@ import XCTest
 
 @MainActor
 final class AppSettingsStoreTests: XCTestCase {
+    func testPreviewsRequireExplicitOptInAndCanBeRevoked() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertFalse(store.windowPreviewsEnabled)
+        store.setWindowPreviewsEnabled(true)
+        let next = AppSettingsStore(defaults: defaults)
+        XCTAssertTrue(next.windowPreviewsEnabled)
+        next.setWindowPreviewsEnabled(false)
+        XCTAssertFalse(AppSettingsStore(defaults: defaults).windowPreviewsEnabled)
+    }
+
     func testSuppressQuitRestorePromptIsNotRegisteredAndPersistsWhenChanged() {
         let key = "app.lumadock.desktop.nativeDock.suppressQuitRestorePrompt"
         let defaults = makeDefaults()

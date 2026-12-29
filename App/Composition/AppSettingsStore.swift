@@ -119,6 +119,7 @@ final class AppSettingsStore: ObservableObject {
     // The host brackets publication, not a later Combine delivery, so local animations cannot start.
     var layoutChangeHandler: ((TaskbarLayoutKind, () -> Void) -> Void)?
     /// 悬停效果档位。只影响条内 chip 的悬停视觉，静息布局逐像素不变（因此无需 relayout）。
+    @Published private(set) var windowPreviewsEnabled: Bool
     @Published private(set) var hoverStyle: HoverStyle
     /// 最大化窗口避让任务条（菜单「最大化窗口避开任务条」）。
     /// **全新安装播种为开，老用户维持关**（owner 2026-09-01；此前所有人默认关）——
@@ -246,6 +247,7 @@ final class AppSettingsStore: ObservableObject {
         // read here without ever being rewritten on read.
         windowLabelMode = defaults.string(forKey: Keys.windowLabelMode).flatMap(WindowLabelMode.init(rawValue:))
             ?? (defaults.bool(forKey: Keys.fixedWindowLabelWidth) ? .fixedWidth : .automatic)
+        windowPreviewsEnabled = defaults.bool(forKey: Keys.windowPreviewsEnabled)
         hoverStyle = HoverStyle(rawValue: defaults.string(forKey: Keys.hoverStyle) ?? "") ?? .default
         let nativeDelay = Self.sanitizedStoredDelay(
             defaults.object(forKey: Keys.nativeDockAutoHideDelay),
@@ -471,6 +473,12 @@ final class AppSettingsStore: ObservableObject {
     }
 
 
+    func setWindowPreviewsEnabled(_ enabled: Bool) {
+        guard windowPreviewsEnabled != enabled else { return }
+        windowPreviewsEnabled = enabled
+        defaults.set(enabled, forKey: Keys.windowPreviewsEnabled)
+    }
+
     func setHoverStyle(_ value: HoverStyle) {
         guard hoverStyle != value else { return }
         hoverStyle = value
@@ -679,6 +687,7 @@ private enum Keys {
     static let windowLabelMode = "app.lumadock.desktop.windowLabelMode"
     /// Legacy four-tier raw string. **Read once for migration, never written or removed.**
     static let dockSize = "app.lumadock.desktop.dockSize"
+    static let windowPreviewsEnabled = "app.lumadock.desktop.windowPreviewsEnabled"
     static let hoverStyle = "app.lumadock.desktop.hoverStyle"
     /// system / light / dark. Missing key = system.
     /// The pre-glass `app.lumadock.desktop.appearanceMode` is an orphan and stays one: never read,

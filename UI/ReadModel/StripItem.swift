@@ -328,3 +328,26 @@ enum StripOrdering {
         }
     }
 }
+
+
+/// A target must still belong to the same process, window and tab when the image arrives.
+struct WindowPreviewTarget: Equatable, Sendable {
+    let windowID: CGWindowID
+    let pid: Int32
+    let actionID: String
+
+    init?(_ item: StripItem) {
+        guard !item.isAppLevelFallback, item.pid > 0, let id = item.cgWindowID, id != 0,
+              item.status == WindowStatus.active.rawValue || item.status == WindowStatus.inactive.rawValue
+        else { return nil }
+        windowID = id
+        pid = item.pid
+        actionID = item.actionWindowID
+    }
+
+    func matches(_ record: WindowRecord?) -> Bool {
+        guard let record else { return false }
+        return record.id.rawValue == actionID && record.pid == pid && record.cgWindowID == windowID
+            && (record.status == .active || record.status == .inactive)
+    }
+}

@@ -3,6 +3,7 @@ import ApplicationServices
 import Combine
 import QuartzCore
 import SwiftUI
+import ScreenCaptureKit
 import os
 
 // PanelCoordinator · 窗口标题气泡：专属面板的展示 / 宽限 / 看门狗 / 鼠标监视。
@@ -21,10 +22,12 @@ extension PanelCoordinator {
             cancelWindowTitleTooltipLinger()
 
             HoverTrace.hover(chipID: request.chipID, entered: true)
+            resetPreview()
             windowTitleTooltipRequest = request
             installWindowTitleTooltipMouseMonitors()
             // 立刻换文字换位置：不去抖、不淡入（见上面那条常量的注释）。
             presentWindowTitleTooltip(request)
+            schedulePreview(request)
 
         case let .exit(chipID):
             HoverTrace.hover(chipID: chipID, entered: false)
@@ -39,7 +42,8 @@ extension PanelCoordinator {
             //
             // 还留一个 90ms 宽限：横穿分隔线时别闪一下，隔壁一发 `.update` 就接管。
             // 指针已经不在任务条上就立刻收，不挂一颗过期气泡。
-            if isPointInsideTaskbarPanels(NSEvent.mouseLocation) {
+            previewTask?.cancel()
+            if previewVisible || isPointInsideTaskbarPanels(NSEvent.mouseLocation) {
                 scheduleWindowTitleTooltipLinger()
             } else {
                 dismissWindowTitleTooltip()
@@ -50,10 +54,11 @@ extension PanelCoordinator {
     /// 延后收气泡；宽限内有别的 chip `.update` 进来就直接接管这块面板（见 `windowTitleTooltipLingerDelay`）。
     private func scheduleWindowTitleTooltipLinger() {
         cancelWindowTitleTooltipLinger()
-        let timer = Timer(timeInterval: Self.windowTitleTooltipLingerDelay, repeats: false) { [weak self] _ in
+        let timer = Timer(timeInterval: previewVisible ? 0.25 : Self.windowTitleTooltipLingerDelay, repeats: false) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.windowTitleTooltipLingerTimer = nil
+                if self.pointerInPreview { return }
                 self.dismissWindowTitleTooltip()
             }
         }
@@ -90,6 +95,17 @@ extension PanelCoordinator {
                     self.stopWindowTitleTooltipWatchdog()
                     return
                 }
+                if self.previewVisible {
+                    guard let request = self.windowTitleTooltipRequest,
+                          let target = request.preview, self.isValidPreview(target) else {
+                        self.dismissWindowTitleTooltip()
+                        return
+                    }
+                    if self.pointerInPreview || self.windowTitleTooltipLingerTimer != nil ||
+                        request.anchorVisibleRect.contains(NSEvent.mouseLocation) { return }
+                    self.scheduleWindowTitleTooltipLinger()
+                    return
+                }
                 guard !self.isPointInsideTaskbarPanels(NSEvent.mouseLocation) else { return }
                 self.dismissWindowTitleTooltip()
             }
@@ -114,7 +130,7 @@ extension PanelCoordinator {
         windowTitleTooltipWatchdog = nil
     }
 
-    private func presentWindowTitleTooltip(_ request: WindowTitleTooltipRequest) {
+    private func presentWindowTitleTooltip(_ request: WindowTitleTooltipRequest, thumbnail: CGImage? = nil) {
         guard request.anchorVisibleRect != .zero else { return }
         onAccessoryWillOpen?(self, .tooltip)
         let traceStart = CACurrentMediaTime()
@@ -133,15 +149,17 @@ extension PanelCoordinator {
         }
 
         // The bubble keeps the native size at every bar height, as the native Dock's label does.
+        previewVisible = thumbnail != nil
+        panel.ignoresMouseEvents = !previewVisible
         let style = WindowTitleTooltipStyle.native
         let contentHost: ManualPanelHost
         if let hosting = windowTitleTooltipHosting, let existingHost = windowTitleTooltipHost {
             hosting.rootView = WindowTitleTooltipView(title: request.title, style: style,
-                                                    usesLiquidGlass: usesLiquidGlass)
+                                                    usesLiquidGlass: usesLiquidGlass, thumbnail: thumbnail)
             contentHost = existingHost
         } else {
             let hosting = NSHostingView(rootView: WindowTitleTooltipView(title: request.title, style: style,
-                                                          usesLiquidGlass: usesLiquidGlass))
+                                                          usesLiquidGlass: usesLiquidGlass, thumbnail: thumbnail))
             hosting.wantsLayer = true
             hosting.layer?.backgroundColor = NSColor.clear.cgColor
             contentHost = ManualPanelHost(contentView: hosting, in: panel)
@@ -192,6 +210,13 @@ extension PanelCoordinator {
         guard windowTitleTooltipLocalMonitor == nil else { return }
         let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         windowTitleTooltipLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] event in
+            if let self, self.previewVisible, event.window === self.windowTitleTooltipPanel,
+               event.type == .leftMouseDown, let target = self.windowTitleTooltipRequest?.preview {
+                let activate = self.pointerInPreview && self.isValidPreview(target)
+                self.dismissWindowTitleTooltip(suppressCurrentUntilExit: true)
+                if activate { self.runtime.activate(windowID: target.actionID) }
+                return nil
+            }
             self?.dismissWindowTitleTooltipOnMouseDown(event.type)
             return event
         }
@@ -235,6 +260,7 @@ extension PanelCoordinator {
         }
         cancelWindowTitleTooltipLinger()
         stopWindowTitleTooltipWatchdog()
+        resetPreview()
         windowTitleTooltipRequest = nil
         if let monitor = windowTitleTooltipLocalMonitor {
             NSEvent.removeMonitor(monitor)
@@ -242,5 +268,61 @@ extension PanelCoordinator {
         }
         windowTitleTooltipPanel?.alphaValue = 0
         windowTitleTooltipPanel?.orderOut(nil)
+    }
+}
+
+extension PanelCoordinator {
+    private var pointerInPreview: Bool {
+        guard previewVisible, let panel = windowTitleTooltipPanel, panel.isVisible else { return false }
+        return panel.frame.contains(NSEvent.mouseLocation)
+    }
+
+    private func resetPreview() {
+        previewTask?.cancel()
+        previewTask = nil
+        if previewVisible {
+            windowTitleTooltipHosting?.rootView.thumbnail = nil
+            windowTitleTooltipPanel?.ignoresMouseEvents = true
+            previewVisible = false
+        }
+    }
+
+    private func isValidPreview(_ target: WindowPreviewTarget) -> Bool {
+        settingsStore.windowPreviewsEnabled &&
+            target.matches(runtime.snapshot.windows[WindowID(rawValue: target.actionID)])
+    }
+
+    private func schedulePreview(_ request: WindowTitleTooltipRequest) {
+        guard #available(macOS 14.0, *), let target = request.preview else { return }
+        previewTask = Task { @MainActor [weak self] in
+            do {
+                try await Task.sleep(nanoseconds: 300_000_000)
+                guard let self, self.windowTitleTooltipRequest == request,
+                      request.anchorVisibleRect.contains(NSEvent.mouseLocation),
+                      self.isValidPreview(target), CGPreflightScreenCaptureAccess() else { return }
+                let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+                try Task.checkCancellation()
+                guard let window = content.windows.first(where: {
+                    $0.windowID == target.windowID && $0.owningApplication?.processID == target.pid
+                }), window.frame.width > 0, window.frame.height > 0,
+                      self.isValidPreview(target), request.anchorVisibleRect.contains(NSEvent.mouseLocation)
+                else { return }
+                let config = SCStreamConfiguration()
+                let scale = min(640 / window.frame.width, 360 / window.frame.height)
+                config.width = max(1, Int(window.frame.width * scale))
+                config.height = max(1, Int(window.frame.height * scale))
+                config.showsCursor = false
+                config.ignoreShadowsSingleWindow = true
+                let image = try await SCScreenshotManager.captureImage(
+                    contentFilter: SCContentFilter(desktopIndependentWindow: window), configuration: config)
+                try Task.checkCancellation()
+                guard self.windowTitleTooltipRequest == request, self.isValidPreview(target),
+                      request.anchorVisibleRect.contains(NSEvent.mouseLocation),
+                      self.windowTitleTooltipPanel?.isVisible == true else { return }
+                self.presentWindowTitleTooltip(request, thumbnail: image)
+            } catch {
+                // Cancellation and unavailable content both leave the ordinary title bubble intact.
+            }
+        }
     }
 }

@@ -109,12 +109,17 @@ extension DockStripView {
     ///
     /// 安静档不弹气泡（`hoverStyle.isExpressive`），与改造前的 `showsHover` 门槛一致。
     func bubbleRequest(projection: StripProjection) -> WindowTitleTooltipRequest? {
-        guard !isTaskbarLayoutChanging, hoverStyle.isExpressive,
+        guard !isTaskbarLayoutChanging,
               let id = hoveredEntryID,
               let anchor = hoveredAnchor,
               let entry = projection.entries.first(where: { $0.id == id }),
               let title = bubbleTitle(for: entry) else { return nil }
-        return WindowTitleTooltipRequest(chipID: id, title: title, anchorVisibleRect: anchor)
+        var request = WindowTitleTooltipRequest(chipID: id, title: title, anchorVisibleRect: anchor)
+        if case let .window(item) = entry, !item.isAppLevelFallback, settingsStore.windowPreviewsEnabled {
+            request.preview = WindowPreviewTarget(item)
+            return request
+        }
+        return hoverStyle.isExpressive ? request : nil
     }
 
     /// 右键任务条底板时该不该弹流光 Dock菜单。判定本身在纯 `StripContextMenuZone` 里，

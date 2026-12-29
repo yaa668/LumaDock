@@ -152,6 +152,7 @@ struct SettingsWindowContent: View {
                                 .toggleStyle(.switch)
                                 .labelsHidden()
                         }
+                        windowPreviewControl
                         VStack(alignment: .leading, spacing: 10) {
                             windowLabelsLabel
                             windowLabelModeCards
@@ -218,6 +219,7 @@ struct SettingsWindowContent: View {
                                 .labelsHidden()
                         }
                         Divider().opacity(0.5)
+                        windowPreviewControl
                         VStack(alignment: .leading, spacing: 10) {
                             windowLabelsLabel
                             windowLabelModeCards
@@ -640,6 +642,29 @@ struct SettingsWindowContent: View {
             )
             Text("Keep maximized windows above the taskbar")
             helpButton(helpText: windowLiftHelp, isPresented: $showsWindowLiftHelp)
+        }
+    }
+
+    @ViewBuilder
+    private var windowPreviewControl: some View {
+        if #available(macOS 14.0, *) {
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(isOn: binding(
+                    get: { store.windowPreviewsEnabled },
+                    set: { enabled in
+                        store.setWindowPreviewsEnabled(enabled)
+                        if enabled && !CGPreflightScreenCaptureAccess() {
+                            _ = CGRequestScreenCaptureAccess()
+                        }
+                    }
+                )) { Text("悬停显示窗口缩略图") }
+                .toggleStyle(.switch)
+                Text("需允许屏幕录制。仅悬停时预览单个窗口，不保存图片。未授权时只显示标题。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 6)
         }
     }
 

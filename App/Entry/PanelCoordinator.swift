@@ -241,6 +241,8 @@ final class PanelCoordinator: NSObject {
     /// 若无脑重启就会打断刚起步的动画、重置时钟(速度突变+总时长变长);目标相同直接放行让它走完。
     var folderPopupTweenTarget: NSRect?
     // MARK: 窗口标题 Tooltip（专属面板，不复用 folderPopupPanel）
+    var previewTask: Task<Void, Never>?
+    var previewVisible = false
     var windowTitleTooltipPanel: NSPanel?
     var windowTitleTooltipRequest: WindowTitleTooltipRequest?
     var windowTitleTooltipSuppressedChipID: String?

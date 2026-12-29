@@ -651,6 +651,7 @@ struct WindowTitleTooltipRequest: Equatable {
     let chipID: String
     let title: String
     let anchorVisibleRect: CGRect
+    var preview: WindowPreviewTarget? = nil
 }
 
 enum WindowTitleTooltipEvent: Equatable {
@@ -786,7 +787,32 @@ struct WindowTitleTooltipView: View {
     @Environment(\.colorScheme) private var colorScheme
     private var theme: DockThemeTokens { .resolved(for: colorScheme) }
 
+    var thumbnail: CGImage? = nil
+
+    @ViewBuilder
     var body: some View {
+        if let thumbnail {
+            VStack(spacing: 7) {
+                Image(decorative: thumbnail, scale: 2)
+                    .resizable().scaledToFit()
+                    .frame(width: 320, height: 180)
+                    .background(Color.black.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(verbatim: title)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(3).frame(width: 320)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .shadow(color: .black.opacity(0.22), radius: 5, y: 2)
+            .padding(PanelGeometry.windowTitleTooltipShadowPadding)
+        } else {
+            titleOnly
+        }
+    }
+
+    private var titleOnly: some View {
         let shape = WindowTitleTooltipShape(style: style)
         return label
             .frame(maxWidth: style.maximumWidth)

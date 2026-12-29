@@ -1557,6 +1557,26 @@ final class FinderP0Tests: XCTestCase {
         )
     }
 
+    func testPreviewRejectsStaleHiddenOrMissingTargets() throws {
+        var record = WindowRecord(id: WindowID(rawValue: "cg-123"),
+                                  appID: AppID(rawValue: "com.apple.Safari"), pid: 101,
+                                  bundleIdentifier: "com.apple.Safari", title: "Page",
+                                  bounds: nil, status: .inactive, cgWindowID: 123)
+        let target = try XCTUnwrap(WindowPreviewTarget(StripItem(record: record)))
+        XCTAssertTrue(target.matches(record))
+        XCTAssertFalse(target.matches(nil))
+        for status in [WindowStatus.minimized, .hidden, .closedPending, .disappeared] {
+            record.status = status
+            XCTAssertFalse(target.matches(record))
+            XCTAssertNil(WindowPreviewTarget(StripItem(record: record)))
+        }
+        record.status = .active
+        record.cgWindowID = 124
+        XCTAssertFalse(target.matches(record))
+        record.cgWindowID = nil
+        XCTAssertNil(WindowPreviewTarget(StripItem(record: record)))
+    }
+
     func testLauncherStaysCompactEvenWithMultipleCards() {
         let record = WindowRecord(id: WindowID(rawValue: "app-com.apple.Safari"),
                                   appID: AppID(rawValue: "com.apple.Safari"), pid: 101,
