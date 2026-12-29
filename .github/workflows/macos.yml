@@ -2,6 +2,7 @@ name: 流光 Dock macOS
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "downloads/**", ".github/workflows/dmg-preview.yml"]
   workflow_dispatch:
     inputs:
       publish:
@@ -12,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: universal-dmg-${{ github.ref }}
+  group: universal-dmg-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
