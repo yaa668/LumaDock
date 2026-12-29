@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish verified test image to Releases
+        description: Publish verified stable image to Releases
         required: true
         type: boolean
         default: false
@@ -35,14 +35,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: "!contains(github.event.head_commit.message, '[tests-only]')"
         with:
-          name: LumaDock-1.0.0-test
+          name: LumaDock-1.0.1
           path: dist/*
           if-no-files-found: error
+  tests:
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select Xcode 26
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - run: python3 Scripts/check_offline.py
       - name: Unit tests
         run: |
           set -o pipefail
           mkdir -p build
-          xcodebuild test -project macos-dock-cc-v2.xcodeproj -scheme macos-dock-cc-v2 -configuration Debug -derivedDataPath build/Test -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | awk '/error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed/'
+          xcodebuild test -project macos-dock-cc-v2.xcodeproj -scheme macos-dock-cc-v2 -configuration Debug -derivedDataPath build/Test -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone 2>&1 | tee build/test.log | awk '/error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed/'
           grep -E 'Executed [1-9][0-9]* tests?, with 0 failures' build/test.log
       - name: Preserve compiler and test output
         if: always()
@@ -53,14 +66,17 @@ jobs:
           if-no-files-found: ignore
   publish:
     if: github.ref == 'refs/heads/main' && (inputs.publish || contains(github.event.head_commit.message, '[publish-dmg]'))
-    needs: build
+    needs: [build, tests]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: LumaDock-1.0.0-test
+          name: LumaDock-1.0.1
           path: dist
       - name: Publish 流光 Dock
         env:
@@ -70,6 +86,11 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS.txt
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create v1.0.0-test.1 'LumaDock-1.0.0.dmg#流光 Dock-V1.0.0.dmg' SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease --title '流光 Dock 1.0.0 · macOS 测试版' \
-            --notes "支持 Intel 和 Apple Silicon。打开 DMG，将「流光 Dock」拖入「应用程序」。使用辅助功能管理窗口。仅临时签名，未经 Apple 公证，macOS 可能阻止启动。源码与构建脚本 https://github.com/$GH_REPO/tree/$GITHUB_SHA"
+          cat SHA256SUMS.txt
+          gh release create v1.0.1 LumaDock-1.0.1.dmg SHA256SUMS.txt --target "$GITHUB_SHA" --latest --title '流光 Dock v1.0.1 正式版' --notes-file ../RELEASE.md
+          gh release view v1.0.1 --json url,isDraft,isPrerelease,assets --jq '.url, .isDraft, .isPrerelease, .assets[].url'
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v1.0.1
+          gh release download v1.0.1 --dir "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check"
+          sha256sum -c SHA256SUMS.txt
+          cmp LumaDock-1.0.1.dmg "$GITHUB_WORKSPACE/dist/LumaDock-1.0.1.dmg"

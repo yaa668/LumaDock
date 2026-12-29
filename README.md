@@ -8,11 +8,17 @@
 
 ![流光 Dock](Resources/Assets.xcassets/AppIcon.appiconset/icon-128.png)
 
-macOS 原生多窗口任务栏，正式版 1.0.0。以窗口显示标题，支持拖拽排序、多屏、最小化、抽屉及自动隐藏。源自 [Tungsten Edge 0.19.1](https://github.com/moonbai-studio/tungsten-edge/tree/6528217f49307828e6d5e09ce7e3ef3a223839c9)，由本项目独立修改。原作版权归 Moonbai Studio 等原贡献者所有。修改日期 2026-12-22。遵循 [GPL-3.0-or-later](LICENSE) 和原作[商标政策](TRADEMARK.md)，未经原作者背书。
+macOS 原生多窗口任务栏，源码版本 1.0.1。以窗口显示标题，支持拖拽排序、多屏、最小化、抽屉及自动隐藏。源自 [Tungsten Edge 0.19.1](https://github.com/moonbai-studio/tungsten-edge/tree/6528217f49307828e6d5e09ce7e3ef3a223839c9)，由本项目独立修改。原作版权归 Moonbai Studio 等原贡献者所有。修改日期 2026-12-29。遵循 [GPL-3.0-or-later](LICENSE) 和原作[商标政策](TRADEMARK.md)，未经原作者背书。
 
 ## 运行和权限
 
 需 macOS 12 或更新版本。将应用复制到「应用程序」后启动。在「系统设置 → 隐私与安全性 → 辅助功能」授权以读取和管理窗口。部分访达和废纸篓操作可能请求自动化权限。退出前可在菜单选择恢复系统 Dock。更换本地签名的构建后可能需要重新授权。
+
+## 窗口详情和缩略图（1.0.1）
+
+- 任务栏设置中选择自动宽度或固定宽度，单个实际窗口也显示标题。自动模式原生高度下整卡最多 180 pt。固定启动项无窗口时保持图标，原生标签页仍归入同一窗口。最小化窗口标题变淡。
+- macOS 14 起可单独打开「悬停显示窗口缩略图」，默认关闭。首次开启按系统提示允许屏幕录制，必要时退出并重新打开流光 Dock。拒绝授权不影响窗口标题。macOS 12、13 仅支持文字提示。
+- 在普通窗口卡上停留约 300 毫秒获取单张预览，移到预览上点击切换窗口。切换卡片或离开后释放图片，不写入磁盘。最小化、隐藏或无法获取图像时仅显示文字。受系统保护的内容可能为空白。
 
 ## 离线版差异
 
@@ -32,4 +38,4 @@ python3 Scripts/check_offline.py
 bash Scripts/build.sh
 ```
 
-输出目标为 `dist/流光 Dock-V1.0.0.dmg`，包含 Intel 和 Apple Silicon 架构。脚本使用临时签名，未使用 Developer ID 且未公证，macOS 可能阻止直接打开。建议从审阅过的源码本机构建。测试进度见 [PROGRESS.md](PROGRESS.md)。
+输出目标为 `dist/流光 Dock-V1.0.1.dmg`，包含 Intel 和 Apple Silicon 架构。脚本使用临时签名，未使用 Developer ID 且未公证，macOS 可能阻止直接打开。建议从审阅过的源码本机构建。测试进度见 [PROGRESS.md](PROGRESS.md)。

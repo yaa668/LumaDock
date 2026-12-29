@@ -14,7 +14,7 @@ ln -s /Applications "$stage/Applications"
 cp LICENSE TRADEMARK.md README.md "$stage/"
 revision="$(git rev-parse HEAD 2>/dev/null || echo main)"
 echo "https://github.com/yaa668/LumaDock/tree/$revision" > "$stage/SOURCE.txt"
-out='dist/流光 Dock-V1.0.0.dmg'
+out='dist/流光 Dock-V1.0.1.dmg'
 hdiutil create -ov -volname '流光 Dock' -srcfolder "$stage" -format UDZO "$out"
 hdiutil verify "$out"
 shasum -a 256 "$out"
@@ -23,12 +23,12 @@ hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$out"
 trap 'hdiutil detach "$mount"' EXIT
 installed="$mount/流光 Dock.app"
 codesign --verify --strict --deep "$installed"
-test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$installed/Contents/Info.plist")" = '1.0.0'
+test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$installed/Contents/Info.plist")" = '1.0.1'
 test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$installed/Contents/Info.plist")" = 'app.lumadock.desktop'
 lipo -archs "$installed/Contents/MacOS/流光 Dock"
 lipo "$installed/Contents/MacOS/流光 Dock" -verify_arch arm64 x86_64
 test "$(readlink "$mount/Applications")" = /Applications
 if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
-  mv "$out" dist/LumaDock-1.0.0.dmg
-  (cd dist && shasum -a 256 LumaDock-1.0.0.dmg > SHA256SUMS.txt)
+  mv "$out" dist/LumaDock-1.0.1.dmg
+  (cd dist && shasum -a 256 LumaDock-1.0.1.dmg > SHA256SUMS.txt)
 fi

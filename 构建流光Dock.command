@@ -10,7 +10,7 @@ python3 Scripts/check_offline.py
 printf '%s\n' '正在构建 Intel 和 Apple Silicon 版本，详细日志保存在 build/release.log。'
 if bash Scripts/build.sh; then
   printf '%s\n' '打包完成。此测试版使用临时签名，尚未经过 Apple 公证。'
-  open -R "$PWD/dist/流光 Dock-V1.0.0.dmg"
+  open -R "$PWD/dist/流光 Dock-V1.0.1.dmg"
 else
   printf '%s\n' '构建失败，请查看上方错误和 build/release.log。'
   exit 1
